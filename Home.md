@@ -36,7 +36,7 @@ All use cases will be segregated into two groups: `Commands` that change data an
 
 ## Commands
 
-
+[Commands definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Commands)
 
 ## Events
 
