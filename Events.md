@@ -4,4 +4,6 @@ Events is:
 - Never fails.
 - May affect a single aggregate.
 
+For examples: `Block Indexed`, `Current Block Tx Collected`
+
 ## EVNT1 - 
