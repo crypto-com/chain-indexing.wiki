@@ -23,7 +23,9 @@ The main reasons that event sourcing pattern will benefit the chain index servic
 
 CQRS(Command Query Responsibility Segregation) is actually the pattern that makes event sourcing possible, it separates reading and writing into two different groups as `Query` and `Command`. [The goal of CQRS](https://vladikk.com/2017/03/20/tackling-complexity-in-cqrs#the-goal-of-cqrs) is `to represent the same data in multiple models` and that's it.
 
-The commands and events will be defined in separated pages.
+All use cases will be segregated into two groups: `Commands` that change data and `Queries` that return data. Each use case can be either command or query but never both.
+
+![](https://s3.us-west-2.amazonaws.com/secure.notion-static.com/7649677a-aa54-42de-b6f7-dbad0af44cb8/Untitled.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAT73L2G45O3KS52Y5%2F20200911%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20200911T081029Z&X-Amz-Expires=86400&X-Amz-Signature=bdc21133330494e4475eedc62500726e30a1b3afbd4ec28e320f22a164bc8cde&X-Amz-SignedHeaders=host&response-content-disposition=filename%20%3D%22Untitled.png%22)
 
 **References**
 
@@ -33,6 +35,8 @@ The commands and events will be defined in separated pages.
 - [Tackling Complexity in CQRS](https://vladikk.com/2017/03/20/tackling-complexity-in-cqrs/)
 
 ## Commands
+
+
 
 ## Events
 
