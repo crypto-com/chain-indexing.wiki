@@ -30,10 +30,10 @@ All use cases will be segregated into two groups: `Commands` that change data an
 **References**
 
 - [A Visual Introduction to Event Sourcing and CQRS by Lorenzo Nicora](https://www.slideshare.net/opencredo/a-visual-introduction-to-event-sourcing-and-cqrs-by-lorenzo-nicora)
-- [Event Sourcing-Martin Fowler](https://martinfowler.com/eaaDev/EventSourcing.html)
+- [Event Sourcing - Martin Fowler](https://martinfowler.com/eaaDev/EventSourcing.html)
 - [Pattern: Event sourcing](https://microservices.io/patterns/data/event-sourcing.html)
 - [Tackling Complexity in CQRS](https://vladikk.com/2017/03/20/tackling-complexity-in-cqrs/)
-- [resolve-Fullstack CQRS, DDD, Event Sourcing framework for Node.js](https://github.com/reimagined/resolve)
+- [resolve - Fullstack CQRS, DDD, Event Sourcing framework for Node.js](https://github.com/reimagined/resolve)
 
 ## Write Side
 
