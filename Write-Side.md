@@ -21,4 +21,10 @@ For example: `Index Block`, `Run Cron Job`
 
 For examples: `Block Indexed`, `Current Block Tx Collected`
 
-### EVNT1 - 
+### 
+
+
+## Reference
+
+- [Aggregates & Commands from resolve-hacker-news](https://github.com/reimagined/resolve/tree/master/examples/hacker-news/common/aggregates)
+- [Events from resolve-hacker-news](https://github.com/reimagined/resolve/blob/master/examples/hacker-news/common/event-types.js)
