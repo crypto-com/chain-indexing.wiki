@@ -34,10 +34,7 @@ All use cases will be segregated into two groups: `Commands` that change data an
 - [Pattern: Event sourcing](https://microservices.io/patterns/data/event-sourcing.html)
 - [Tackling Complexity in CQRS](https://vladikk.com/2017/03/20/tackling-complexity-in-cqrs/)
 
-## Commands
+## Write Side
 
-[Commands definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Commands)
-
-## Events
-
-[Events definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Events)
+- [Commands definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Commands)
+- [Events definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Events)
