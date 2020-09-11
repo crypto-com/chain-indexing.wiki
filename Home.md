@@ -40,3 +40,8 @@ All use cases will be segregated into two groups: `Commands` that change data an
 - [Aggregates](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#aggregates)
 - [Commands](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#commands)
 - [Events](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#events)
+
+## Read Side
+
+- [View Model](https://github.com/crypto-com/chain-index-nextgen/wiki/Read-Side#view-model)
+
