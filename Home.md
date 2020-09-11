@@ -36,5 +36,6 @@ All use cases will be segregated into two groups: `Commands` that change data an
 
 ## Write Side
 
-- [Commands definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Commands)
-- [Events definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Events)
+- [Aggregates](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#aggregates)
+- [Commands](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#commands)
+- [Events](https://github.com/crypto-com/chain-index-nextgen/wiki/Write-Side#events)
