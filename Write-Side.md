@@ -1,5 +1,6 @@
 ## Aggregates
 
+The `Aggregates` concept is from DDD (Domain Driven Design), the `Commands` are executed by objects that encapsulate domain logic and these objects (called Domain Objects) are grouped into `Aggregates`. In a CQRS app, an `aggregate` is a transaction boundary, which means that any given `aggregate` should be able to execute its commands without communicating with other aggregates.
 
 ## Commands
 `Command` is:
