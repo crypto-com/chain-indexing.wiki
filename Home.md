@@ -33,6 +33,7 @@ All use cases will be segregated into two groups: `Commands` that change data an
 - [Event Sourcing-Martin Fowler](https://martinfowler.com/eaaDev/EventSourcing.html)
 - [Pattern: Event sourcing](https://microservices.io/patterns/data/event-sourcing.html)
 - [Tackling Complexity in CQRS](https://vladikk.com/2017/03/20/tackling-complexity-in-cqrs/)
+- [resolve-Fullstack CQRS, DDD, Event Sourcing framework for Node.js](https://github.com/reimagined/resolve)
 
 ## Write Side
 
