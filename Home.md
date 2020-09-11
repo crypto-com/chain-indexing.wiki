@@ -18,3 +18,7 @@ The main reasons that event sourcing pattern will benefit the chain index servic
 - Index service is a typical application that has lots of readers and a few writers, the event sourcing pattern can provide excellent horizontal scalability such as deliver a cluster of read-only databases or in-memory caches to serve flooding reading requests.
 - Since all events are preserved, by creating database views based on the events, it can provide a much more flexible data model for new data fields (E.g. as calculating the `uptime` for a validator based on historical data).
 - No more migration scripts and re-index from the genesis block, as long as the events are defined properly and completely.
+
+**How about CQRS?**
+
+CQRS(Command Query Responsibility Separation) is actually the pattern that makes event sourcing possible, it separates reading and writing into two different groups as `Query` and `Command`.
