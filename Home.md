@@ -40,4 +40,4 @@ All use cases will be segregated into two groups: `Commands` that change data an
 
 ## Events
 
-
+[Events definition for chain index](https://github.com/crypto-com/chain-index-nextgen/wiki/Events)
