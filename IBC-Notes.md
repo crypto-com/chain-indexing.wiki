@@ -95,7 +95,7 @@ The two formats are representing the same thing:
 
 One problem caused by the formats is in tx raw `MsgTransfer` messages, its token denom could be in `[<port-id>/<channel-id>/]<original-denom>` format or `ibc/XXXX` format.
 
-As we need to calculate the `bonded_tokens` for each IBC Channel, we want to always represent denom in `<port-id>/<channel-id>/<original-denom>` format in our system.
+As we need to calculate the `bonded_tokens` for each IBC Channel, we want to always represent denom in `[<port-id>/<channel-id>/]<original-denom>` format in our system.
 
 ### Solution
 
