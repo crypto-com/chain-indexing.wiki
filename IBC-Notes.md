@@ -63,7 +63,7 @@ For `MsgRecvPacket`:
 - If success: 
     - `msgIBCRecvPacket.Params.MaybeFungibleTokenPacketData.Success` should be `true`. 
     - `msgIBCRecvPacket.Params.PacketAck.MaybeError` should be `nil`.
-- If failture:
+- If failure:
     - `msgIBCRecvPacket.Params.MaybeFungibleTokenPacketData.Success` should be `false`. 
     - `msgIBCRecvPacket.Params.PacketAck.MaybeError` should contain error message.
 
@@ -72,7 +72,7 @@ For `MsgAcknowledgement`:
 - If success: 
     - `msgIBCAcknowledgement.Params.MaybeFungibleTokenPacketData.Success` should be `true`. 
     - `msgIBCAcknowledgement.Params.MaybeFungibleTokenPacketData.MaybeError` should be `nil`.
-- If failture:
+- If failure:
     - `msgIBCAcknowledgement.Params.MaybeFungibleTokenPacketData.Success` should be `false`. 
     - `msgIBCAcknowledgement.Params.MaybeFungibleTokenPacketData.MaybeError` should contain error message.
 
@@ -93,7 +93,7 @@ The two formats are representing the same thing:
 
 ### Problem
 
-One problem caused by the formats is in tx raw `MsgTransfer` messages, it could be in `basecro` format or `ibc/XXXX` format.
+One problem caused by the formats is in tx raw `MsgTransfer` messages, its token denom could be in `[<port-id>/<channel-id>/]<original-denom>` format or `ibc/XXXX` format.
 
 As we need to calculate the `bonded_tokens` for each IBC Channel, we want to always represent denom in `<port-id>/<channel-id>/<original-denom>` format in our system.
 
