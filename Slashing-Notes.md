@@ -1,135 +1,163 @@
-# Slashing Notes
+# Staking Notes
 
-### Slashing Due To Evidence Submitted
+## MsgCreateValidator
 
-There are two ways that eveidence been handled.
+- New `Validator` entry is created and written in store.
+- New `Delegation` entry is added in store.
+- Tokens are transfered from Delegator account to module account (`BondedPool` module account or `NotBondedPool` module acount).
+- Delegation amount is added to `Validator.Tokens`.
 
-1. Submit through a `MsgSubmitEvidence`. (It seems our `chain-main` does not register the route for handling this Msg)
-2. Tendermint submit evidence to `BeginBlocker()`.
+`x/staking/keeper/msg_server.go CreateValidator()`
 
-In both way, the evidence should be handled by `x/evidence/keeper/infraction.go HandleEquivocationEvidence()`.
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/msg_server.go#L30
 
-### Slashing Due To Missing Validator Signature
+### 1. `k.Keeper.Delegate()`
 
-Slashing is triggered due to missing validator signatures in multiple blocks (maybe due to validator is down).
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/msg_server.go#L111
 
-https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/slashing/keeper/infractions.go#L87
+`x/staking/keeper/delegation.go Delegate()`
 
-## General Picture of Evidence Submitted: `BeginBlocker()`
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/delegation.go#L551
 
-This section targets to give a general picture of the execution stack when evidence is submitted.
+1. Find/Create `Delegation` from store, identifier (`DelegatorAddr`, `ValidatorOperator`)
 
-`x/evidence/abci.go BeginBlocker()`
+2. `subtractAccount == true`
 
-https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/evidence/abci.go#L17
+  - `k.bankKeeper.DelegateCoinsFromAccountToModule()`: Remove tokens from Delegator, add tokens to module account
+    
+    - `Validator.IsBonded`: 
+      Tokens from Delegator account sent to `BondedPool` module account
+    - `Validator.IsUnbonded` OR `Validator.IsUnbonding` (Validator Not Bonded): 
+      Tokens from Delegator account sent to `NotBondedPool` module account
 
-- `k.HandleEquivocationEvidence()` -> `x/evidence/keeper/infraction.go HandleEquivocationEvidence()`
+3. `k.AddValidatorTokensAndShares()`: add tokens and shares on `Validator` in store
 
-  https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/evidence/keeper/infraction.go#L25
+4. Update `Delegation` in store
 
-  1. Check evidence validness, check validator existence.
+
+## MsgDelegate 
+
+Pretty much the same as the `MsgCreateValidator`. Except not doing Validator initial setup.
+
+- New `Delegation` entry is added in store.
+- Tokens are transfered from Delegator account to module account (`BondedPool` module account or `NotBondedPool` module acount).
+- Delegation amount is added to `Validator.Tokens` (AKA `ValidatorOperator` account).
+
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/msg_server.go#L198
+
+
+## MsgBeginRedelegate 
+
+- Delete/Update existing `Delegation` entry on SrcValidator in store.
+- Create/Update `Delegation` entry on DstValidator in store.
+- Tokens are still in module accounts, transfer may happen between these module accounts  (`BondedPool` module account or `NotBondedPool` module acount).
+- Redelegation amount is removed from source `Validator.Tokens`.
+- Redelegation amount is added to destination `Validator.Tokens`.
+- Redelegation entry is inserted to `RedelegationQueue`.
+
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/msg_server.go#L257
+
+`x/staking/keeper/delegation.go BeginRedelegation()`
+
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/delegation.go#L822
+
+### 1. `k.Unbond()`
+
+- Get `Delegation` entry from store, identifier (`DelegatorAddr`, `SrcValidatorOperator`)
+- Get `SrcValidator` from store.
+- Delete shares on `Delegation` entry.
+- Delete/Update `Delegation` in store.
+- `k.RemoveValidatorTokensAndShares()`: remove tokens and shares on `SrcValidator`, update `SrcValidator` in store.
+
+### 2. `k.Delegate()`
+
+1. Find/Create `Delegation` from store, identifier (`DelegatorAddr`, `DstValidatorOperator`)
+
+2. `subtractAccount == false`:
+
+- `SrcValidator` Not Bonded -> `DstValidator` Bonded: sent tokens from `NotBondedPool` to `BondedPool` module account
+- `SrcValidator` Bonded -> `DstValidator` Not Bonded: sent tokens from `BondedPool` to `NotBondedPool` module account
+- Other cases, do nothing
+- Undefined case, panic
+
+3. `k.AddValidatorTokensAndShares()`: add tokens and shares on `DstValidator` in store
+
+4. Update `Delegation` in store
+
+### 3. `k.getBeginInfo()`
+
+Calculate completion time for `RedelegationQueueEntry`
+
+1. `Validator.IsBonded`: Wait for A full unbonding time (longest wait)
+2. `Validator.IsUnbonded`: Complete right away
+3. `Validator.IsUnbonding`: Wait until validator's unbonding is done
+
+### 4. (Optional) `k.InsertRedelegationQueue()`
+
+- Add `Redelegation` entry to `RedelegationQueue`.
+
+
+## MsgUndelegate
+
+- Delete/Update existing `Delegation` entry on Validator in store.
+- Tokens are still in module accounts, transfer may happen between these module accounts  (`BondedPool` module account or `NotBondedPool` module acount).
+- Undelegation amount is removed from `Validator.Tokens`.
+- UnbondingDelegation entry is inserted to `UnbondingDelegationQueue`.
+
+The tokens are removed from Validator (instantly).
+But only when it is complete (mature), the tokens will be sent back to delegator.
+
+`x/staking/keeper/msg_server.go Undelegate()`
+
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/msg_server.go#L325
+
+- `k.Keeper.Undelegate()`: `x/staking/keeper/delegation.go Undelegate()`
+
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/delegation.go#L743
+
+### 1. `k.Unbond()`
+
+- Get `Delegation` entry from store, identifier (`DelegatorAddr`, `ValidatorOperator`)
+- Get `Validator` in store.
+- Delete shares on `Delegation` entry.
+- Delete/Update `Delegation` on `Validator` in store.
+- `k.RemoveValidatorTokensAndShares()`: remove tokens and shares on `Validator`, update `Validator` in store.
+
+### 2. (Optional) `Validator.IsBonded`
+
+`k.bondedTokensToNotBonded()`: sent tokens from `BondedPool` module account to `NotBondedPool` module account.
+
+### 3. Calculate completion time
+
+### 4. `k.InsertUBDQueue()`
+
+Add `UnbondingDelegation` entry to `UnbondingDelegationQueue`. 
+
+
+## EndBlocker 
   
-  2. `distributionHeight := infractionHeight - sdk.ValidatorUpdateDelay`
+`x/staking/abci.go EndBlocker()` 
 
-  - `sdk.ValidatorUpdateDelay` default is `1`.  
-  - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/types/staking.go#L18
-  - > We need to retrieve the stake distribution which signed the block, so we
-	  subtract ValidatorUpdateDelay from the evidence height. 
-  
-  3. `k.slashingKeeper.Slash()` -> `x/slashing/keeper/keeper.go Slash()`
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/abci.go#L23
 
-  - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/slashing/keeper/keeper.go#L68
-  - `k.sk.Slash()` -> `x/staking/keeper/slash.go Slash()`: 
-    - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L24 
-  - Emit a `slash` event, which wraps the amount of tokens slashed on this validator.
-  
-  4. Jail the validator if it is not in jail.
+`x/staking/keeper/val_state_change.go BlockValidatorUpdates()`
 
-  5. Validator is tombstoned (unrecoverable)
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/val_state_change.go#L17
 
-  - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/evidence/keeper/infraction.go#L121 
+### Complete Unbonding
 
-## Main Logic: `Slash()`
+Mature UnBonding Entry will trigger transfer of tokens, from `NotBondedPool` module account to `Delegator` account. 
 
-The most important logic is in this function. Validator token balance changes also happens here.
+`x/staking/keeper/delegation.go CompleteUnbonding()`
 
-`x/staking/keeper/slash.go Slash()`
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/delegation.go#L775
 
-https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L24
+- `k.bankKeeper.UndelegateCoinsFromModuleToAccount()`
 
-Be aware of the inputs:
+### Complete Redelegation 
 
-- `power` is from the infraction height
-- `infractionHeight` is in fact, 1 block ahead of the infration height
+It is just deleting those entries, not moving funds in any account.
 
-### Major steps
+`x/staking/keeper/delegation.go CompleteRedelegation()`
 
-1. Calculate slash amount based on power at infration height, let's call it `TotalSlash`.
-
-2. Get `Validator` from store.
-
-3. If input `infrationHeight < currentBlockHeight`, loop through `UnbondingDelegation` and `Redelegation` on that validator.
-
-- https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L81
-
-- `k.GetUnbondingDelegationsFromValidator()`: get the unbinding delegation list
-
-- `k.SlashUnbondingDelegation()`
-
-  - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L167
-
-  1. Calculate the amount to slash on that entry (`entry.InitalBalance * slashFactor`)
-  2. Reduce the amount on `UnbindingDelegation` entry, and update it to store.
-  3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`).
-
-- `k.GetRedelegationsFromSrcValidator()`: get the redelegation list
-
-- `k.SlashRedelegation()`
-
-  - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L220
-
-  1. Calculate the amount to slash on that entry (`entry.InitalBalance * slashFactor`)
-  2. `k.Unbond()`: Unbond the tokens on Destination Validator, destination `Validator.Tokens` is changed.
-  3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`)
-
-4. Calculate total amount slashed on the `UnbondingDelegation` and `Redelegation` entries, let's call it `SlashOnX`. 
-
-5. Removed tokens from `Validator.Tokens`.
-
-- The real amount removed from `Validator.Tokens` is `SlashOnValidator` = `TotalSlash` - `SlashOnX`.
-
-6. `SlashOnValidator` tokens are burned from module accounts. (`NotBondedPool`, `BondedPool`)
-
-7. `SlashOnValidator` is returned and later, wrapped in `slash` event.
-
-
-## Difficulty of Getting the Slash Amount on Redelegation Destination Validator
-
-When a `slash` event is detected, it includes the amount of tokens slashed on the validator that committed the misbehavior, which is good.
-
-Slashed on `UnbindingDelegation` (Undelegation) is also fine, as it will not affect any validator's balance.
-
-### Problem
-
-But the problem is on `Redelegation`.
-
-Say if a user do a redelegation from `Validator A` to `Validator B`.
-
-Before the redelegation, the `Validator A` committed a misbehavior (let's say double sign two blocks).
-
-Then when the evidence on this misbehavior is committed, `Validator B` will also be slashed. And there is no message or event indicating the amount of tokens slashed on `Validator B`.
-
-### A Brute Force Solution
-
-https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L220
-
-To calculate the slash amount on redelegation destination validator, on our indexing server, we need track many things:
-
-- We need to keep track of the `Redelegation` queue, which is to find the destination validator.
-- We need to keep track of all validators' `Delegation`, so that we could get the shares to slash on destination validator.
-- We need to keep track of all `Validator`, so that we could convert the shares to real amount of tokens to slash.
-
-The last part is not a good news for us.
-
-- If we assume the blocks come in a ordered manner, then it is fine.
-- But if we want to scale the projections, multiple goroutine running in parallel, it will be impossible. As at the moment of calculating the slash amount on destination validator, you need to know the tokens balance of validator before the slashing.  
+https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6e0/x/staking/keeper/delegation.go#L881
