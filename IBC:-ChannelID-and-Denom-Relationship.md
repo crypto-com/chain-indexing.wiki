@@ -54,14 +54,14 @@ Two `denom`s available under `params`.
 
 - `params.token.denom`: 
   - `<original-denom>`
-- `params.packetData.denom`: 
+- `params.packetData.denom` (Recommend): 
   - `<original-denom>`
 
 ### Transfer IBC Tokens
 
 - `params.token.denom`: 
   - `ibc/XXXX`
-- `params.packetData.denom`: 
+- `params.packetData.denom` (Recommend): 
   - `<source-port>/<source-channel>/<original-denom>`
   - It is using `port` and `channel` on this chain.
 
@@ -85,12 +85,12 @@ Two `denom`s available under `params`.
 
 ## MsgAcknowledgement
 
-### Acknowledge Native Tokens Transfer (Transfer Native Tokens Done)
+### Acknowledge Native Tokens Transfer
 
 - `params.maybeMsgTransfer.denom`:
   - `<original-denom>`
 
-### Acknowledge IBC Tokens Transfer (Transfer IBC Tokens Done)
+### Acknowledge IBC Tokens Transfer
 
 - `params.maybeMsgTransfer.denom`:
   - `<source-port>/<source-channel>/<original-denom>`
@@ -121,6 +121,6 @@ I can't find any real example for this. But we could just apply the same logic a
 
 For display the above mentioned IBC messages, I suggest to bypass the `ibc/xxx` denom format and to only use the denom in `[<port-id>/<channel-id>/]<original-denom>` format. 
 
-As every message contains a denom that are in `[<port-id>/<channel-id>/]<original-denom>` format, which is more user friendly to user.  
+As every message contains a denom that are in `[<port-id>/<channel-id>/]<original-denom>` format, which is more user friendly.  
 
 However, for account balance, the API response could still have `ibc/xxx` format denom. As it is from Cosmos RPC and not controlled by our indexing server. 
