@@ -46,6 +46,8 @@ The most important information for a message, is under the `params` key for each
 
 In the following sections, I will list the `denom` formats in different messages' `params` key.
 
+More examples on IBC full message is available to download here: https://github.com/crypto-com/chain-indexing/issues/645#issuecomment-993101357. 
+
 ## MsgTransfer
 
 Two `denom`s available under `params`.
