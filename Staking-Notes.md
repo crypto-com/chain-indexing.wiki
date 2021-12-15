@@ -148,7 +148,9 @@ https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6
 
 ### Complete Unbonding
 
-Mature UnBonding Entry will trigger transfer of tokens, from `NotBondedPool` module account to `Delegator` account. 
+- Loop through `UBDQueue` (kind of like an index for finding mature `UnbindingDelegation` entries), find and delete mature entry in it.
+- Mature `UnbondingDelegation` entry will trigger transfer of tokens, from `NotBondedPool` module account to `Delegator` account.
+- Then the `UnbondingDelegation` entry is removed from store.
 
 `x/staking/keeper/delegation.go CompleteUnbonding()`
 
@@ -158,7 +160,8 @@ https://github.com/cosmos/cosmos-sdk/blob/fec35777f9646c162b79e98409179e374374e6
 
 ### Complete Redelegation 
 
-It is just deleting those entries, not moving funds in any account.
+- Loop through `RedelegationQueue` (kind of like an index for finding mature `Redelegation` entries), find and delete mature entry in it. 
+- Deleting the `Redelegation` entries from store, not moving funds in any account.
 
 `x/staking/keeper/delegation.go CompleteRedelegation()`
 
