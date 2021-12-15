@@ -230,7 +230,11 @@ type Delegation struct {
 
 ### UnbondingDelegation (Undelegation)
 
-One thing to keep in mind is that a delegator could have multiple on-going `UnbondingDelegationEntry` on a validator. 
+One thing to keep in mind is that a delegator could have multiple on-going `UnbondingDelegationEntry` on a validator.
+
+Another important thing is the difference between `UnbondingDelegationEntry.InitialBalance` and `UnbondingDelegationEntry.Balance`.
+- `UnbondingDelegationEntry.InitialBalance`: will not change after created.
+- `UnbondingDelegationEntry.Balance`: this value could change if a slash happen. 
 
 ```
 // UnbondingDelegation stores all of a single delegator's unbonding bonds
@@ -259,7 +263,9 @@ type UnbondingDelegationEntry struct {
 
 ### Redelegation
 
-Similar to `UnbondingDelegation`, a delegator could have multiple on-going `RedelegationEntry` on a validator
+Similar to `UnbondingDelegation`, a delegator could have multiple on-going `RedelegationEntry` on a validator.
+
+`RedelegationEntry.SharesDst` will not be changed when a slash happens.
 
 ```
 // Redelegation contains the list of a particular delegator's redelegating bonds
