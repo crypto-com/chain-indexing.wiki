@@ -72,25 +72,30 @@ Be aware of the inputs:
 
 - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L81
 
-- `k.GetUnbondingDelegationsFromValidator()`: get the unbinding delegation list
+- `k.GetUnbondingDelegationsFromValidator()`: get the unbinding delegations on the validator
 
 - `k.SlashUnbondingDelegation()`
 
   - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L167
+  
+  - For each `UnbindingDelegation` entry:
+  
+    1. Calculate the amount to slash on the `UnbindingDelegation` entry (`entry.InitalBalance * slashFactor`)
+    2. Reduce the `Balance` of `UnbindingDelegation` entry, and update it to store.
+    3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`). The total supply is decreased.
 
-  1. Calculate the amount to slash on that entry (`entry.InitalBalance * slashFactor`)
-  2. Reduce the amount on `UnbindingDelegation` entry, and update it to store.
-  3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`).
-
-- `k.GetRedelegationsFromSrcValidator()`: get the redelegation list
+- `k.GetRedelegationsFromSrcValidator()`: get the redelegations on the validator
 
 - `k.SlashRedelegation()`
 
   - https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef812/x/staking/keeper/slash.go#L220
 
-  1. Calculate the amount to slash on that entry (`entry.InitalBalance * slashFactor`)
-  2. `k.Unbond()`: Unbond the tokens on Destination Validator, destination `Validator.Tokens` is changed.
-  3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`)
+  - For each `Redelegation` entry:
+
+    1. Calculate the amount to slash on that entry (`entry.InitalBalance * slashFactor`)
+    2. `k.Unbond()`: Unbond the tokens and shares on Destination Validator, destination `Validator.Tokens` is changed.
+    3. Burn the slashed tokens on module accounts (`NotBondedPool`, `BondedPool`). The total supply is decreased.
+    4. `Redelegation` entry is not changed in the above process.
 
 4. Calculate total amount slashed on the `UnbondingDelegation` and `Redelegation` entries, let's call it `SlashOnX`. 
 
@@ -98,7 +103,7 @@ Be aware of the inputs:
 
 - The real amount removed from `Validator.Tokens` is `SlashOnValidator` = `TotalSlash` - `SlashOnX`.
 
-6. `SlashOnValidator` tokens are burned from module accounts. (`NotBondedPool`, `BondedPool`)
+6. `SlashOnValidator` tokens are burned from module accounts (`NotBondedPool`, `BondedPool`). The total supply is decreased.
 
 7. `SlashOnValidator` is returned and later, wrapped in `slash` event.
 
@@ -125,9 +130,9 @@ https://github.com/cosmos/cosmos-sdk/blob/314e1d52c248e61847e0d78be165fc9d843ef8
 
 To calculate the slash amount on redelegation destination validator, on our indexing server, we need track many things:
 
-- We need to keep track of the `Redelegation` queue, which is to find the destination validator.
-- We need to keep track of all validators' `Delegation`, so that we could get the shares to slash on destination validator.
-- We need to keep track of all `Validator`, so that we could convert the shares to real amount of tokens to slash.
+- We need to keep track of all `Redelegation` entries, which is to find the destination validator and to calculate the shares to slash.
+- We need to keep track of all `Delegation` entries.
+- We need to keep track of all `Validator` entries, so that we could convert the shares to real amount of tokens to slash.
 
 The last part is not a good news for us.
 
